@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мої замовлення | Аптека Здоров'я</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0 !important; padding: 0; }
+        body, html { height: 100% !important; width: 100% !important; overflow: hidden; font-family: 'Segoe UI', sans-serif; background: #f0f4ef; }
+        .app-container { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+        
+        .main-menu { 
+            height: 70px; width: 100%; background-color: #1e4a2f; 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 0 20px !important; color: white; z-index: 10; 
+        }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo-area i { font-size: 28px; color: #ffb347; }
+        .menu-btn { color: white; text-decoration: none; padding: 8px 15px; border-radius: 20px; transition: 0.3s; }
+        .menu-btn:hover { background: rgba(255,255,255,0.1); color: #ffb347; }
+
+        .content-panel { flex: 1; padding: 40px !important; overflow-y: auto; }
+        .form-card { 
+            background: white !important; padding: 40px !important; border-radius: 20px !important; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e2e8e0;
+        }
+        .form-title { font-size: 1.8rem; color: #1e4a2f; margin-bottom: 30px !important; display: flex; align-items: center; gap: 15px; }
+
+        .data-table { width: 100%; border-collapse: collapse; background: white; }
+        .data-table th { background: #f1f5f0; padding: 15px !important; text-align: left; color: #1e4a2f; border-bottom: 2px solid #eef2ed; }
+        .data-table td { padding: 15px !important; border-bottom: 1px solid #eee; color: #444; }
+        
+        .contact-subtext { display: block; font-size: 0.8rem; color: #666; margin-top: 4px !important; }
+        .price-val { font-weight: bold; color: #1e4a2f; }
+        
+        .status-badge {
+            padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .status-processing { background-color: #fff4e5; color: #663c00; border: 1px solid #ffe1b8; }
+        
+        .btn-del { 
+            background: #fff0eb; color: #d98c5f; border: none; padding: 8px; 
+            border-radius: 8px; cursor: pointer; transition: 0.2s; 
+        }
+        .btn-del:hover { background: #ffdcd1; }
+        .empty-msg { text-align: center; padding: 50px !important; color: #888; font-style: italic; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <nav class="main-menu">
+        <div class="logo-area"><i class="fas fa-capsules"></i><h2>Аптека «Здоров'я»</h2></div>
+        <div>
+            <a href="suppliers.html" class="menu-btn"><i class="fas fa-arrow-left"></i> Постачальники</a>
+        </div>
+    </nav>
+    <main class="content-panel">
+        <div class="form-card">
+            <div class="form-title"><i class="fas fa-history"></i> Журнал замовлень постачальникам</div>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Компанія</th>
+                        <th>Контактна особа / Email</th>
+                        <th>Препарат</th>
+                        <th>Сума</th>
+                        <th>Статус</th>
+                        <th style="text-align: center;">Дії</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-list"></tbody>
+            </table>
+            <div id="no-orders" class="empty-msg" style="display:none;">
+                <p>Історія замовлень порожня.</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        initDemoOrders();
+        renderMyOrders();
+    });
+
+    function initDemoOrders() {
+        let orders = JSON.parse(localStorage.getItem('my_supply_orders'));
+        
+        if (!orders || orders.length === 0) {
+            const demoOrders = [
+                {
+                    id: 1204,
+                    order_date: "2026-05-12T14:30:00",
+                    s_name: "ТОВ Медпостач",
+                    s_contact: "Коваль М.П.",
+                    s_email: "med@post.ua",
+                    m_name: "Парацетамол (500мг)",
+                    total: "120.50 грн",
+                    status: "В обробці"
+                },
+                {
+                    id: 1205,
+                    order_date: "2026-05-14T10:15:00",
+                    s_name: "ТОВ Фармдистриб’юшн",
+                    s_contact: "Петренко І.В.",
+                    s_email: "farm@dist.ua",
+                    m_name: "Ібупрофен (400мг)",
+                    total: "450.00 грн",
+                    status: "В обробці"
+                }
+            ];
+            localStorage.setItem('my_supply_orders', JSON.stringify(demoOrders));
+        }
+    }
+
+    function renderMyOrders() {
+        const list = document.getElementById('orders-list');
+        const empty = document.getElementById('no-orders');
+        const orders = JSON.parse(localStorage.getItem('my_supply_orders')) || [];
+
+        if (orders.length === 0) {
+            empty.style.display = 'block';
+            list.innerHTML = '';
+            return;
+        }
+
+        empty.style.display = 'none';
+        orders.sort((a, b) => new Date(b.order_date) - new Date(a.order_date));
+
+        list.innerHTML = orders.map(o => `
+            <tr>
+                <td>${new Date(o.order_date).toLocaleString()}</td>
+                <td><strong>${o.s_name}</strong></td>
+                <td>
+                    <strong>${o.s_contact}</strong>
+                    <span class="contact-subtext"><i class="fas fa-envelope"></i> ${o.s_email}</span>
+                </td>
+                <td>${o.m_name}</td>
+                <td><span class="price-val">${o.total}</span></td>
+                <td>
+                    <span class="status-badge status-processing">
+                        <i class="fas fa-clock"></i> ${o.status}
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <button class="btn-del" onclick="deleteOrder(${o.id})" title="Видалити">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function deleteOrder(id) {
+        if (!confirm('Видалити цей запис?')) return;
+        let orders = JSON.parse(localStorage.getItem('my_supply_orders')) || [];
+        orders = orders.filter(o => o.id !== id);
+        localStorage.setItem('my_supply_orders', JSON.stringify(orders));
+        renderMyOrders();
+    }
+</script>
+</body>
+</html>

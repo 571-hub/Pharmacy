@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Інструкція | Аптека Здоров'я</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8fbf5 0%, #eef5e8 100%);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .info-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .header {
+            border-bottom: 2px solid #ffb347;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #1e4a2f;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section h3 {
+            color: #1e4a2f;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: #1e4a2f;
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            background: #ffb347;
+            color: white;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<a href="medicines.html" class="back-btn"><i class="fas fa-arrow-left"></i> Назад до списку</a>
+
+<div class="info-container" id="instruction-content">
+    <div class="header">
+        <i class="fas fa-file-medical" style="font-size: 2rem;"></i>
+        <h1 id="med-name">Завантаження...</h1>
+    </div>
+
+    <div class="section">
+        <h3><i class="fas fa-microscope"></i> Склад</h3>
+        <p id="med-composition">Шукаємо дані...</p>
+    </div>
+
+    <div class="section">
+        <h3><i class="fas fa-pills"></i> Як вживати</h3>
+        <p id="med-usage">Завантаження інструкції...</p>
+    </div>
+
+    <div class="section">
+        <h3><i class="fas fa-prescription"></i> Рецепт</h3>
+        <div id="med-recipe" class="badge">Невідомо</div>
+    </div>
+
+    <div class="section">
+        <h3><i class="fas fa-child"></i> Дозування (Діти / Дорослі)</h3>
+        <p id="med-dosage-info">Інформація уточнюється...</p>
+    </div>
+</div>
+
+<script>
+    const instructionsDB = {
+        "Парацетамол": {
+            composition: "Парацетамол 500 мг, крохмаль кукурудзяний, желатин.",
+            usage: "Приймати внутрішньо після їди, запиваючи водою.",
+            recipe: "Без рецепта",
+            dosage: "Дорослі: 500 мг - 1 г до 4 разів на добу. Діти (6-12 років): 250-500 мг."
+        },
+        "Аспірин": {
+            composition: "Ацетилсаліцилова кислота.",
+            usage: "Розчинити у воді або розжувати під час їди.",
+            recipe: "Без рецепта",
+            dosage: "Дорослі: 500 мг на прийом. Дітям до 16 років не рекомендовано."
+        }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const medName = urlParams.get('name');
+
+    if (medName) {
+        document.getElementById('med-name').innerText = medName;
+        
+        const info = instructionsDB[medName];
+        if (info) {
+            document.getElementById('med-composition').innerText = info.composition;
+            document.getElementById('med-usage').innerText = info.usage;
+            document.getElementById('med-recipe').innerText = info.recipe;
+            document.getElementById('med-dosage-info').innerText = info.dosage;
+        } else {
+            document.getElementById('med-composition').innerText = "Детальна інструкція для цього препарату додається адміністратором.";
+        }
+    }
+</script>
+
+</body>
+</html>

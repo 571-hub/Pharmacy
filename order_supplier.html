@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформити замовлення | Аптека Здоров'я</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0 !important; padding: 0; }
+        body, html { height: 100% !important; width: 100% !important; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+        .app-container { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+        
+        .main-menu { 
+            height: 70px; width: 100%; background-color: #1e4a2f; 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 0 20px !important; color: white; z-index: 10; 
+        }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo-area i { font-size: 28px; color: #ffb347; }
+        .menu-buttons { display: flex; gap: 20px; align-items: center; }
+        .menu-btn { 
+            color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 500;
+            display: flex; align-items: center; gap: 8px; transition: 0.3s; padding: 8px 12px; border-radius: 20px; 
+        }
+        .menu-btn:hover, .menu-btn.active { color: #ffb347; background: rgba(255,255,255,0.1); }
+
+        .content-panel { flex: 1; display: flex; width: 100% !important; overflow-y: auto; background: linear-gradient(135deg, #f8fbf5 0%, #eef5e8 100%); }
+        .order-form-container { 
+            max-width: 800px; margin: 40px auto !important; width: 90%;
+            background: white !important; padding: 40px !important; border-radius: 20px !important; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #e2e8e0;
+        }
+        .form-title { font-size: 1.8rem; color: #1e4a2f; margin-bottom: 30px !important; display: flex; align-items: center; gap: 15px; border-bottom: 2px solid #f0f4ef; padding-bottom: 15px; }
+        
+        .form-group { margin-bottom: 20px !important; }
+        .form-group label { display: block; margin-bottom: 8px !important; font-weight: 600; color: #4a5568; }
+        .form-control { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 1rem; transition: 0.3s; }
+
+        .summary-card { background: #f7fafc; padding: 20px !important; border-radius: 15px; border: 1px dashed #cbd5e0; margin-top: 30px !important; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px !important; font-size: 1.1rem; }
+        .total-price { font-size: 1.5rem; font-weight: bold; color: #1e4a2f; }
+
+        .btn-order { 
+            width: 100%; padding: 15px !important; border-radius: 12px; border: none; 
+            background: #ffb347; color: white; font-size: 1.2rem; font-weight: bold; 
+            cursor: pointer; transition: 0.3s; margin-top: 20px !important;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-order:hover { background: #e69d35; }
+        .back-link { display: inline-block; margin-bottom: 20px !important; color: #1e4a2f; text-decoration: none; font-weight: 500; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <nav class="main-menu">
+        <div class="logo-area"><i class="fas fa-capsules"></i><h2>Аптека «Здоров'я»</h2></div>
+        <div class="menu-buttons">
+            <a href="index.html" class="menu-btn"><i class="fas fa-home"></i> Головна</a>
+            <a href="medicines.html" class="menu-btn"><i class="fas fa-tablets"></i> Ліки</a>
+            <a href="suppliers.html" class="menu-btn active"><i class="fas fa-truck"></i> Постачальники</a>
+            <a href="clients.html" class="menu-btn"><i class="fas fa-users"></i> Клієнти</a>
+            <a href="orders.html" class="menu-btn"><i class="fas fa-shopping-cart"></i> Замовлення</a>
+            <a href="account.html" class="menu-btn"><i class="fas fa-user-circle"></i> Акаунт</a>
+        </div>
+    </nav>
+    <main class="content-panel">
+        <div class="order-form-container">
+            <a href="suppliers.html" class="back-link"><i class="fas fa-arrow-left"></i> Назад до списку</a>
+            <div class="form-title"><i class="fas fa-shopping-basket"></i> Нове замовлення постачальнику</div>
+            
+            <form id="supplier-order-form">
+                <div class="form-group">
+                    <label>Постачальник</label>
+                    <input type="text" id="display-supplier-name" class="form-control" readonly style="background: #f1f5f9;">
+                    <input type="hidden" id="supplier-id">
+                </div>
+
+                <div class="form-group">
+                    <label>Оберіть препарат</label>
+                    <select id="med-select" class="form-control" required>
+                        <option value="">-- Оберіть зі списку --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Кількість (уп.)</label>
+                    <input type="number" id="order-quantity" class="form-control" min="1" value="1" required>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-row">
+                        <span>Ціна за одиницю:</span>
+                        <span id="unit-price">0.00 грн</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Загальна сума:</span>
+                        <span class="total-price" id="total-amount">0.00 грн</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-order">
+                    <i class="fas fa-check-circle"></i> Підтвердити замовлення
+                </button>
+            </form>
+        </div>
+    </main>
+</div>
+<script src="logic/sup.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const supId = urlParams.get('id');
+        const supName = urlParams.get('name');
+
+        if (supId) {
+            document.getElementById('supplier-id').value = supId;
+            document.getElementById('display-supplier-name').value = supName || 'Обраний постачальник';
+            await loadMedicinesForOrder();
+        }
+
+        const medSelect = document.getElementById('med-select');
+        const qtyInput = document.getElementById('order-quantity');
+
+        const updateTotals = () => {
+            const selectedOption = medSelect.options[medSelect.selectedIndex];
+            const price = selectedOption ? parseFloat(selectedOption.dataset.price || 0) : 0;
+            const qty = parseInt(qtyInput.value || 0);
+            const total = price * qty;
+
+            document.getElementById('unit-price').textContent = price.toFixed(2) + ' грн';
+            document.getElementById('total-amount').textContent = total.toFixed(2) + ' грн';
+        };
+
+        medSelect.addEventListener('change', updateTotals);
+        qtyInput.addEventListener('input', updateTotals);
+
+        document.getElementById('supplier-order-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const orderData = {
+                supplier_id: document.getElementById('supplier-id').value,
+                medicine_id: medSelect.value,
+                quantity: qtyInput.value,
+                total: document.getElementById('total-amount').textContent
+            };
+            
+            if(window.submitSupplierOrder) {
+                await window.submitSupplierOrder(orderData);
+            }
+        });
+    });
+
+    async function loadMedicinesForOrder() {
+        try {
+            const res = await fetch('http://localhost:3000/api/medicines');
+            const meds = await res.json();
+            const select = document.getElementById('med-select');
+            meds.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.medicine_id;
+                opt.textContent = `${m.m_name} (${m.m_dosage})`;
+                opt.dataset.price = m.m_price;
+                select.appendChild(opt);
+            });
+        } catch (e) { console.error(e); }
+    }
+</script>
+</body>
+</html>
